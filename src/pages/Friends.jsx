@@ -35,11 +35,12 @@ export default function Friends() {
   const findable = users
     .filter((u) => u.id !== me.id && !friendIds.includes(u.id) && !u.demo)
     .sort(nameSort);
-  // Search everyone (including existing friends); suggestions only show non-friends
   const searchResults = normalized
-    ? users.filter((u) => u.id !== me.id).sort(nameSort).filter((u) => `${u.name || ""} ${handleOf(u)}`.toLowerCase().includes(normalized))
+    ? users
+        .filter((u) => u.id !== me.id)
+        .sort(nameSort)
+        .filter((u) => `${u.name || ""} ${handleOf(u)}`.toLowerCase().includes(normalized))
     : [];
-
   const suggested = findable
     .map((u) => ({
       u,
@@ -53,16 +54,22 @@ export default function Friends() {
     )
     .slice(0, 8);
 
+  const tabs = [
+    ["friends", "Friends", friends.length],
+    ["following", "Following", following.length],
+    ["discover", "Discover", null],
+  ];
+
   return (
     <div className="stack">
       <h1>Friends</h1>
-      <p className="muted small">Find the people you want to grab lunch with. Following lets you keep up with their reviews.</p>
 
+      {/* Pending incoming requests always surface at the top */}
       {incoming.length > 0 && (
-        <section className="card stack" aria-label="Pending friend requests">
+        <section className="card stack requests-card" aria-label="Pending friend requests">
           <div className="row between">
-            <h2 style={{ margin: 0 }}>Friend requests</h2>
-            <span className="chip chip-match">{incoming.length} new</span>
+            <strong>Friend requests</strong>
+            <span className="chip chip-points">{incoming.length} new</span>
           </div>
           {incoming.map(({ r, u }) => (
             <UserRow key={r.id} user={u} now={now} sub={mutualLine(me, u, usersById)}>
@@ -73,80 +80,89 @@ export default function Friends() {
         </section>
       )}
 
-      <div className="tabs friends-tabs" role="tablist" aria-label="People sections">
-        {[
-          ["friends", `Friends (${friends.length})`],
-          ["following", `Following (${following.length})`],
-          ["discover", "Add / Suggested"],
-        ].map(([id, label]) => (
+      {/* New underlined tabs (same style as Profile reviews) */}
+      <div className="tabs" role="tablist" aria-label="People sections">
+        {tabs.map(([id, label, count]) => (
           <button
             key={id}
             type="button"
             role="tab"
             aria-selected={tab === id}
-            className={`chip ${tab === id ? "chip-on" : ""}`}
+            className={tab === id ? "is-active" : ""}
             onClick={() => setTab(id)}
           >
             {label}
+            {count != null && count > 0 && <span className="tab-count"> · {count}</span>}
           </button>
         ))}
       </div>
 
       {tab === "friends" && (
         <section className="stack" role="tabpanel">
-          <h2>Your friends</h2>
-          <div className="card">
-            {friends.length === 0 && (
-              <div className="stack">
-                <p className="muted small">You haven't added friends yet. Find classmates who share your food preferences.</p>
-                <button className="btn btn-primary" onClick={() => setTab("discover")}>Find friends</button>
-              </div>
-            )}
-            {friends.map((f) => (
-              <UserRow
-                key={f.id}
-                user={f}
-                now={now}
-                sub={isFree(f, now) ? `Free near ${f.status.zone}` : sharedPrefs(me, f).length ? `You both like ${sharedPrefs(me, f).slice(0, 3).join(", ")}` : `@${handleOf(f)}`}
-              >
-                <Link className="btn btn-small" to={`/invite/new?to=${f.id}&src=friends`}>Invite</Link>
-              </UserRow>
-            ))}
-          </div>
+          {friends.length === 0 ? (
+            <EmptyState
+              icon="👥"
+              title="No friends yet"
+              body="Add classmates to invite them to meals and see what they love."
+              action={{ label: "Browse classmates", onClick: () => setTab("discover") }}
+            />
+          ) : (
+            <div className="card">
+              {friends.map((f) => (
+                <UserRow
+                  key={f.id}
+                  user={f}
+                  now={now}
+                  sub={
+                    isFree(f, now)
+                      ? `Free near ${f.status.zone}`
+                      : sharedPrefs(me, f).length
+                      ? `You both like ${sharedPrefs(me, f).slice(0, 3).join(", ")}`
+                      : `@${handleOf(f)}`
+                  }
+                >
+                  <Link className="btn btn-small" to={`/invite/new?to=${f.id}&src=friends`}>Invite</Link>
+                </UserRow>
+              ))}
+            </div>
+          )}
         </section>
       )}
 
       {tab === "following" && (
         <section className="stack" role="tabpanel">
-          <h2>Following</h2>
-          <p className="muted small">Follow classmates to keep up with their food reviews, even when you aren't friends.</p>
-          <div className="card">
-            {following.length === 0 && (
-              <div className="stack">
-                <p className="muted small">You aren't following anyone yet.</p>
-                <button className="btn" onClick={() => setTab("discover")}>Find people to follow</button>
-              </div>
-            )}
-            {following.map((u) => (
-              <UserRow key={u.id} user={u} now={now} sub={`@${handleOf(u)}`}>
-                {!friendIds.includes(u.id) && <FriendButton me={me} user={u} />}
-                <FollowButton me={me} user={u} />
-              </UserRow>
-            ))}
-          </div>
+          {following.length === 0 ? (
+            <EmptyState
+              icon="👀"
+              title="Not following anyone"
+              body="Follow classmates to see their reviews, no friendship required."
+              action={{ label: "Find people", onClick: () => setTab("discover") }}
+            />
+          ) : (
+            <div className="card">
+              {following.map((u) => (
+                <UserRow key={u.id} user={u} now={now} sub={`@${handleOf(u)}`}>
+                  {!friendIds.includes(u.id) && <FriendButton me={me} user={u} />}
+                  <FollowButton me={me} user={u} />
+                </UserRow>
+              ))}
+            </div>
+          )}
         </section>
       )}
 
       {tab === "discover" && (
         <section className="stack" role="tabpanel">
-          <h2>Add friends and follow people</h2>
-          <input
-            type="search"
-            aria-label="Search classmates by name or handle"
-            placeholder="Search by name or @handle"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
+          <div className="search-wrap">
+            <span className="search-icon" aria-hidden>🔍</span>
+            <input
+              type="search"
+              aria-label="Search classmates by name or handle"
+              placeholder="Search by name or @handle"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
 
           {outgoing.length > 0 && !normalized && (
             <section className="card stack">
@@ -159,26 +175,73 @@ export default function Friends() {
             </section>
           )}
 
-          <h2>{normalized ? `Search results (${searchResults.length})` : "Suggested classmates"}</h2>
-          <div className="card">
-            {normalized && searchResults.length === 0 && <p className="muted small">No classmates match that search.</p>}
-            {!normalized && suggested.length === 0 && <p className="muted small">No suggestions available yet.</p>}
-            {(normalized ? searchResults.map((u) => ({ u, mutuals: [], taste: [] })) : suggested).map(({ u, mutuals, taste }) => (
-              <UserRow
-                key={u.id}
-                user={u}
-                now={now}
-                sub={[
-                  mutuals.length ? `Friends with ${joinNames(mutuals)}` : "",
-                  taste.length ? `Both like ${taste.slice(0, 2).join(" & ")}` : "",
-                ].filter(Boolean).join(" · ") || `@${handleOf(u)}`}
-              >
-                <FriendButton me={me} user={u} />
-                <FollowButton me={me} user={u} />
-              </UserRow>
-            ))}
-          </div>
+          {normalized ? (
+            <section className="stack">
+              <div className="section-head">
+                <h2>Results</h2>
+                <span className="muted small">{searchResults.length}</span>
+              </div>
+              {searchResults.length === 0 ? (
+                <EmptyState icon="🤷" title="No matches" body={`No classmates found for "${query}".`} />
+              ) : (
+                <div className="card">
+                  {searchResults.map((u) => (
+                    <SuggestRow key={u.id} me={me} u={u} usersById={usersById} now={now} />
+                  ))}
+                </div>
+              )}
+            </section>
+          ) : (
+            <section className="stack">
+              <div className="section-head">
+                <h2>Suggested for you</h2>
+              </div>
+              {suggested.length === 0 ? (
+                <EmptyState
+                  icon="🎉"
+                  title="No suggestions yet"
+                  body="When more classmates join Cravd, we'll show you people who match your taste."
+                />
+              ) : (
+                <div className="card">
+                  {suggested.map(({ u, mutuals, taste }) => (
+                    <SuggestRow key={u.id} me={me} u={u} usersById={usersById} now={now} mutuals={mutuals} taste={taste} />
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
         </section>
+      )}
+    </div>
+  );
+}
+
+function SuggestRow({ me, u, usersById, now, mutuals, taste }) {
+  const m = mutuals || mutualFriends(me, u).map((id) => usersById[id]?.name).filter(Boolean);
+  const t = taste || sharedPrefs(me, u);
+  const sub = [
+    m.length ? `Friends with ${joinNames(m)}` : "",
+    t.length ? `Both like ${t.slice(0, 2).join(" & ")}` : "",
+  ].filter(Boolean).join(" · ") || `@${handleOf(u)}`;
+  return (
+    <UserRow user={u} now={now} sub={sub}>
+      <FriendButton me={me} user={u} />
+      <FollowButton me={me} user={u} />
+    </UserRow>
+  );
+}
+
+function EmptyState({ icon, title, body, action }) {
+  return (
+    <div className="empty-state">
+      <div className="empty-state-icon" aria-hidden>{icon}</div>
+      <strong>{title}</strong>
+      <p className="muted small">{body}</p>
+      {action && (
+        <button className="btn btn-primary btn-small" onClick={action.onClick}>
+          {action.label}
+        </button>
       )}
     </div>
   );
