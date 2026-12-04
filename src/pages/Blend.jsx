@@ -75,7 +75,7 @@ export default function Blend() {
           <div className="row">
             <DishThumb item={top.item} size={64} />
             <div className="grow">
-              <strong style={{ fontSize: 18 }}>{top.item.name}</strong>
+              <strong style={{ fontSize: "var(--text-lg)" }}>{top.item.name}</strong>
               <div className="muted small">{top.item.diningHall}</div>
             </div>
           </div>
