@@ -20,8 +20,8 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/results" element={<Results />} />
-      <Route path="/blend/loading" element={<BlendLoading />} />
       <Route element={<AppLayout />}>
+        <Route path="/blend/loading" element={<BlendLoading />} />
         <Route path="/" element={<Home />} />
         <Route path="/explore" element={<Explore />} />
         <Route path="/items/:itemId" element={<ItemDetail />} />

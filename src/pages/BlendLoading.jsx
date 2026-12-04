@@ -26,11 +26,11 @@ export default function BlendLoading() {
   if (!currentUserId) return <Navigate to="/login" replace />;
 
   return (
-    <main
+    <div
       role="status"
       className="blend-loading"
       style={{
-        minHeight: "100vh",
+        minHeight: "calc(100dvh - 210px)",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
@@ -65,7 +65,7 @@ export default function BlendLoading() {
       `}</style>
       <svg
         viewBox="0 0 200 200"
-        style={{ width: "45vw", maxWidth: 216, height: "auto", display: "block" }}
+        style={{ width: "50%", maxWidth: 216, height: "auto", display: "block" }}
         aria-hidden="true"
       >
         <circle cx="100" cy="100" r="91" fill="none" stroke="#b5a78e" strokeWidth="2" opacity="0.3" />
@@ -87,6 +87,6 @@ export default function BlendLoading() {
       <h1 style={{ margin: 0, fontSize: 26, fontWeight: 700 }}>
         Blending your tastes!
       </h1>
-    </main>
+    </div>
   );
 }
