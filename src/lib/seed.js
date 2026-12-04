@@ -78,11 +78,6 @@ const REVIEWS = [
 
 export async function seedDemoData() {
   const now = Date.now();
-  const demoIds = new Set(USERS.map((u) => u.id));
-
-  const snap = await getDocs(collection(db, "users"));
-  const classmateIds = snap.docs.map((d) => d.id).filter((id) => !demoIds.has(id));
-
   const batch = writeBatch(db);
 
   ITEMS.forEach(({ id, ...item }) => {
@@ -103,10 +98,6 @@ export async function seedDemoData() {
     });
   });
 
-  // Everyone in the class is friends with everyone else (and not with sample accounts)
-  classmateIds.forEach((id) => {
-    batch.set(doc(db, "users", id), { friends: classmateIds.filter((other) => other !== id) }, { merge: true });
-  });
 
   // Each sample review comes from a finished meal (the first author sent the invite)
   REVIEWS.forEach(({ id, ago, ...review }) => {
@@ -257,4 +248,63 @@ export async function clearFriendActivity() {
   REVIEWS.forEach((r) => batch.update(doc(db, "reviews", r.id), { upvotes: r.upvotes }));
   await batch.commit();
   return reviewsSnap.size;
+}
+
+// ---- Clear rehearsal data ----
+// Wipes activity from a test run so the next demo starts fresh, but keeps every
+// account (classmates log back in as themselves), their food profiles and
+// favorites, the dishes, and the sample posts. Removes: invites/plans, posts,
+// comments, messages, chats, friend requests and the evaluation log.
+export async function clearRehearsalData() {
+  const sampleReviewIds = new Set(REVIEWS.map((r) => r.id));
+  const sampleInviteIds = new Set(REVIEWS.map((r) => `m_${r.id}`));
+
+  const names = ["invites", "reviews", "comments", "threads", "messages", "friendRequests", "events", "users"];
+  const snaps = await Promise.all(names.map((n) => getDocs(collection(db, n))));
+  const byName = Object.fromEntries(names.map((n, i) => [n, snaps[i].docs]));
+
+  const ops = [];
+  const counts = {};
+  const remove = (name, keep = () => false) => {
+    const docs = byName[name].filter((d) => !keep(d.id));
+    counts[name] = docs.length;
+    docs.forEach((d) => ops.push((b) => b.delete(d.ref)));
+  };
+  remove("invites", (id) => sampleInviteIds.has(id));
+  remove("reviews", (id) => sampleReviewIds.has(id));
+  ["comments", "threads", "messages", "friendRequests", "events"].forEach((n) => remove(n));
+
+  // Sample posts go back to their original likes
+  REVIEWS.forEach((r) => ops.push((b) => b.update(doc(db, "reviews", r.id), { upvotes: r.upvotes })));
+  // Nobody shows as "free to eat" from last time
+  byName.users.forEach((d) => ops.push((b) => b.update(d.ref, { status: { free: false, zone: "", until: 0 } })));
+
+  // Firestore batches max out at 500 writes
+  for (let i = 0; i < ops.length; i += 400) {
+    const batch = writeBatch(db);
+    ops.slice(i, i + 400).forEach((op) => op(batch));
+    await batch.commit();
+  }
+  return counts;
+}
+
+// ---- Clear everyone's friends ----
+// Empties every account's friends list and removes pending friend requests,
+// so people add each other during the demo. Accounts and profiles stay.
+export async function clearAllFriends() {
+  const [usersSnap, requestsSnap] = await Promise.all([
+    getDocs(collection(db, "users")),
+    getDocs(collection(db, "friendRequests")),
+  ]);
+  const ops = [
+    // Sample accounts keep their own made-up friendships
+    ...usersSnap.docs.filter((d) => !d.data().demo).map((d) => (b) => b.update(d.ref, { friends: [] })),
+    ...requestsSnap.docs.map((d) => (b) => b.delete(d.ref)),
+  ];
+  for (let i = 0; i < ops.length; i += 400) {
+    const batch = writeBatch(db);
+    ops.slice(i, i + 400).forEach((op) => op(batch));
+    await batch.commit();
+  }
+  return usersSnap.docs.filter((d) => !d.data().demo).length;
 }

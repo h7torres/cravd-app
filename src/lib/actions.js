@@ -9,7 +9,7 @@ import {
   writeBatch,
 } from "firebase/firestore";
 import { db } from "../firebase";
-import { MIN } from "./helpers";
+import { dishFor, MIN } from "./helpers";
 
 // ---- Profile & status ----
 
@@ -109,6 +109,41 @@ export function cancelInvite(inviteId) {
   return updateDoc(doc(db, "invites", inviteId), { status: "cancelled" });
 }
 
+// Yes to lunch, but I'm getting my own plate instead of the invited dish
+export function respondWithOwnDish(inviteId, uid) {
+  return updateDoc(doc(db, "invites", inviteId), {
+    [`responses.${uid}`]: "down",
+    [`respondedAt.${uid}`]: Date.now(),
+    dishMode: "separate",
+    [`dishes.${uid}`]: null,
+  });
+}
+
+// Yes to lunch, but not that dish: reopen picking one dish together.
+// The original dish stays in the running as the inviter's vote.
+export function respondPickTogether(invite, uid) {
+  return updateDoc(doc(db, "invites", invite.id), {
+    [`responses.${uid}`]: "down",
+    [`respondedAt.${uid}`]: Date.now(),
+    dishMode: "shared",
+    itemId: null,
+    ...(invite.itemId ? { [`votes.${invite.fromId}`]: invite.itemId } : {}),
+  });
+}
+
+// "shared" = one dish together, "separate" = everyone gets their own plate
+export function setDishMode(inviteId, mode) {
+  return updateDoc(doc(db, "invites", inviteId), { dishMode: mode });
+}
+
+// My own plate in a separate-plates plan (empty clears it)
+export function setMyDish(inviteId, uid, itemId) {
+  return updateDoc(doc(db, "invites", inviteId), {
+    [`dishes.${uid}`]: itemId || null,
+    ...(itemId ? { dishPickedAt: Date.now() } : {}),
+  });
+}
+
 export function setInviteItem(inviteId, itemId) {
   return updateDoc(doc(db, "invites", inviteId), {
     itemId: itemId || null,
@@ -136,8 +171,18 @@ export async function publishMealReview(invite, parts) {
     .filter((id) => parts[id]?.trim())
     .sort((a, b) => (a === invite.fromId ? -1 : b === invite.fromId ? 1 : 0));
 
+  // Separate plates: one shared post, each take tagged with that person's dish
+  const separate = invite.dishMode === "separate";
+  const dishes = separate
+    ? Object.fromEntries(authorIds.map((id) => [id, dishFor(invite, id)]).filter(([, d]) => d))
+    : null;
+  const itemIds = separate ? [...new Set(Object.values(dishes))] : [invite.itemId];
+  const itemId = separate ? dishes[invite.fromId] || itemIds[0] : invite.itemId;
+
   const ref = await addDoc(collection(db, "reviews"), {
-    itemId: invite.itemId,
+    itemId,
+    itemIds,
+    ...(separate ? { dishes } : {}),
     inviteId: invite.id,
     ownerId: invite.fromId,
     authorIds,
@@ -152,6 +197,7 @@ export async function publishMealReview(invite, parts) {
     doneAt: Date.now(),
     reviewId: ref.id,
   });
+  return itemId;
 }
 
 // The meal still counts even if nobody writes a review

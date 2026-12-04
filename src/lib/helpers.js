@@ -315,3 +315,23 @@ export function reviewKeywords(userId, reviews, itemsById, limit = 5) {
     .slice(0, limit)
     .map(([tag]) => tag);
 }
+
+// ---- Separate plates ----
+// A plan can be "shared" (everyone eats the same dish, invite.itemId) or "separate"
+// (everyone gets their own plate). In separate plans, invite.dishes holds each
+// person's pick; anyone without their own pick defaults to the invited dish.
+export function isSeparate(invite) {
+  return invite?.dishMode === "separate";
+}
+
+export function dishFor(invite, uid) {
+  const dishes = invite?.dishes || {};
+  if (Object.prototype.hasOwnProperty.call(dishes, uid)) return dishes[uid] || null;
+  return invite?.itemId || null;
+}
+
+// Every dish a review post is about (older posts only have itemId)
+export function reviewItemIds(review) {
+  const ids = arr(review?.itemIds).filter(Boolean);
+  return ids.length ? ids : [review?.itemId].filter(Boolean);
+}
