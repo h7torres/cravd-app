@@ -10,7 +10,7 @@ export default function Avatar({ user, size = 40, now }) {
         width: size,
         height: size,
         fontSize: Math.round(size * 0.4),
-        background: user?.photoURL ? "#eee" : colorFor(user?.id || ""),
+        background: user?.photoURL ? "var(--line)" : colorFor(user?.id || ""),
       }}
     >
       {user?.photoURL ? <img src={user.photoURL} alt="" /> : initials(user?.name)}
