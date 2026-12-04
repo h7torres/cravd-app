@@ -2,7 +2,7 @@ import "../styles/friendsExplore.css";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useData } from "../context/DataContext";
-import { allergyConflicts, arr, canSeeInvite, isLive, joinNames, sharedTags, useNow } from "../lib/helpers";
+import { allergyConflicts, arr, canSeeInvite, isLive, joinNames, reviewItemIds, sharedTags, useNow } from "../lib/helpers";
 import DishThumb from "../components/DishThumb";
 import InviteCard from "../components/InviteCard";
 import ReviewCard from "../components/ReviewCard";
@@ -39,7 +39,7 @@ export default function Explore() {
   );
 
   const itemReviews = reviews.reduce((out, review) => {
-    (out[review.itemId] ||= []).push(review);
+    reviewItemIds(review).forEach((id) => (out[id] ||= []).push(review));
     return out;
   }, {});
   const friendFans = (item) =>

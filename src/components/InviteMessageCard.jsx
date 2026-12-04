@@ -3,9 +3,9 @@ import { Link } from "react-router-dom";
 import { collection, deleteField, doc, onSnapshot, query, updateDoc, where } from "firebase/firestore";
 import { db } from "../firebase";
 import { useData } from "../context/DataContext";
-import { respondToInvite } from "../lib/actions";
+import { respondPickTogether, respondToInvite, respondWithOwnDish } from "../lib/actions";
 import { sendThreadMessage } from "../lib/messages";
-import { arr, downIds, isLive, nextQuarterHour, participants, toLocalInput, whenLabel } from "../lib/helpers";
+import { arr, downIds, isLive, isSeparate, nextQuarterHour, participants, toLocalInput, whenLabel } from "../lib/helpers";
 import DishThumb from "./DishThumb";
 
 export default function InviteMessageCard({ inviteId, now, onCounter }) {
@@ -41,7 +41,7 @@ export default function InviteMessageCard({ inviteId, now, onCounter }) {
       )}
       {invite.status === "open" && downIds(invite).length > 0 && participants(invite).includes(me.id) && (
         <Link className="btn btn-small btn-primary" to={`/meal/${invite.id}`}>
-          {invite.itemId ? "Open plan" : "Pick a dish together"}
+          {invite.itemId || isSeparate(invite) ? "Open plan" : "Pick a dish together"}
         </Link>
       )}
       {isSender && !live && downIds(invite).length === 0 && <p className="muted small">Invite expired or closed</p>}
@@ -94,6 +94,22 @@ export function InviteReplyControls({ invite, now, onCounter }) {
     try {
       await respondToInvite(invite.id, me.id, value);
       setUndoUntil(value === "cant" ? Date.now() + 8000 : 0);
+    } catch (err) {
+      console.error(err);
+      setError("Couldn't save your response. Try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // For dish invites: yes to lunch, but a different plan for the food
+  async function answerOther(kind) {
+    if (busy || !live) return;
+    setBusy(true);
+    setError("");
+    try {
+      if (kind === "own") await respondWithOwnDish(invite.id, me.id);
+      else await respondPickTogether(invite, me.id);
     } catch (err) {
       console.error(err);
       setError("Couldn't save your response. Try again.");
@@ -166,7 +182,10 @@ export function InviteReplyControls({ invite, now, onCounter }) {
       ) : !live ? (
         <p className="muted small">Expired</p>
       ) : response === "down" ? (
-        <p className="success">You're in ✓ · {whenLabel(invite, now)}</p>
+        <p className="success">
+          You're in ✓ · {whenLabel(invite, now)}
+          {isSeparate(invite) ? " · separate plates" : ""}
+        </p>
       ) : response === "cant" ? (
         <div className="row wrap">
           <span className="muted">You declined</span>
@@ -179,9 +198,21 @@ export function InviteReplyControls({ invite, now, onCounter }) {
       ) : (
         <>
           <div className="invite-reply-buttons">
-            <button type="button" className="btn btn-primary" disabled={busy} onClick={() => answer("down")}>Yes, I'm down</button>
+            <button type="button" className="btn btn-primary" disabled={busy} onClick={() => answer("down")}>
+              {invite.itemId ? "Yes, I'll get that too" : "Yes, I'm down"}
+            </button>
             <button type="button" className="btn" disabled={busy} onClick={() => answer("cant")}>Can't make it</button>
           </div>
+          {invite.itemId && (
+            <div className="invite-reply-buttons">
+              <button type="button" className="btn" disabled={busy} onClick={() => answerOther("own")}>
+                Yes, but I'll get my own dish
+              </button>
+              <button type="button" className="btn" disabled={busy} onClick={() => answerOther("together")}>
+                Yes, but let's pick a dish together
+              </button>
+            </div>
+          )}
           {oneToOne && (
             <button type="button" className="btn-link invite-reply-link" disabled={busy} aria-expanded={pickerOpen} onClick={() => setPickerOpen((open) => !open)}>
               Suggest a different time

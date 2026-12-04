@@ -4,10 +4,12 @@ import { useData } from "../context/DataContext";
 import { sendInvite } from "../lib/actions";
 import {
   arr,
+  dishFor,
   downIds,
   isFree,
   isLive,
   isPlan,
+  isSeparate,
   joinNames,
   participants,
   sharedPrefs,
@@ -268,6 +270,9 @@ export default function Home() {
                   </Link>
                   <span className="block muted small">You both like {joinNames(shared.slice(0, 3))}</span>
                 </span>
+                <Link className="btn btn-small" to={`/blend/loading?with=${u.id}`}>
+                  Blend
+                </Link>
                 <Link className="btn btn-small btn-primary" to={`/invite/new?to=${u.id}&src=taste`}>
                   Ask to eat
                 </Link>
@@ -285,16 +290,20 @@ function PlanCard({ invite, eating, me, usersById, itemsById, now }) {
     .filter((id) => id !== me.id)
     .map((id) => usersById[id]?.name)
     .filter(Boolean);
-  const item = itemsById[invite.itemId];
+  const separate = isSeparate(invite);
+  const myDish = separate ? itemsById[dishFor(invite, me.id)] : null;
+  const item = separate ? myDish : itemsById[invite.itemId];
   const hasDown = downIds(invite).length > 0;
-  const action = eating || (item && hasDown) ? "Post together" : !item ? "Pick dish" : "Open";
+  const action = separate
+    ? !myDish ? "Pick your dish" : eating || hasDown ? "Post together" : "Open"
+    : eating || (item && hasDown) ? "Post together" : !item ? "Pick dish" : "Open";
   return (
     <Link to={`/meal/${invite.id}`} className="card row plan-card">
       <DishThumb item={item} size={44} />
       <span className="grow">
         <strong>Eating with {joinNames(others)}</strong>
         <span className="block muted small">
-          {item ? item.name : "Pick a dish together"} · {eating ? "happening now" : whenLabel(invite, now)}
+          {separate ? (myDish ? `You: ${myDish.name} · separate plates` : "Separate plates") : item ? item.name : "Pick a dish together"} · {eating ? "happening now" : whenLabel(invite, now)}
         </span>
       </span>
       <span className="btn btn-small btn-primary">{action}</span>

@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { collection, onSnapshot } from "firebase/firestore";
 import { db } from "../firebase";
 import { useData } from "../context/DataContext";
-import { arr, downIds, MIN, toLocalInput } from "../lib/helpers";
+import { arr, dishFor, downIds, isSeparate, MIN, participants, toLocalInput } from "../lib/helpers";
 
 const SOURCE_LABELS = {
   active: "Active now (ticked friends)",
@@ -74,7 +74,10 @@ export default function Results() {
   const isClassmate = (id) => usersById[id] && !usersById[id].demo;
   const sent = invites.filter((inv) => inv.source && !inv.demoActivity && inv.createdAt >= sinceMs);
   const accepted = sent.filter((inv) => downIds(inv).length > 0);
-  const dishPicked = accepted.filter((inv) => inv.itemId);
+  const dishPicked = accepted.filter((inv) =>
+    isSeparate(inv) ? participants(inv).every((id) => dishFor(inv, id)) : inv.itemId
+  );
+  const separatePlates = accepted.filter(isSeparate);
   const posted = sent.filter((inv) => inv.reviewId);
 
   // By path into the invite
@@ -218,6 +221,7 @@ export default function Results() {
             <p>One friend: {byMode.single || 0}</p>
             <p>Group invite: {byMode.group || 0}</p>
             <p>Individual invites (sent separately): {byMode.individual || 0}</p>
+            <p>Said yes but each got their own plate: {separatePlates.length}</p>
           </div>
         </section>
 

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useData } from "../context/DataContext";
 import { addComment, deleteComment, toggleUpvote } from "../lib/actions";
-import { arr, joinNames, sharedPrefs, timeAgo } from "../lib/helpers";
+import { arr, joinNames, reviewItemIds, sharedPrefs, timeAgo } from "../lib/helpers";
 import Avatar from "./Avatar";
 import DishThumb from "./DishThumb";
 
@@ -43,6 +43,9 @@ export default function ReviewCard({ review, now, showDish = true }) {
   const [pop, setPop] = useState(0);
 
   const item = itemsById[review.itemId];
+  // Separate-plates posts: each person's take is about their own dish
+  const postDishes = reviewItemIds(review).map((id) => itemsById[id]).filter(Boolean);
+  const dishOf = (uid) => (review.dishes ? itemsById[review.dishes[uid]] : null);
   const authorIds = arr(review.authorIds);
   const authors = authorIds.map((id) => usersById[id]).filter(Boolean);
   const upvotes = arr(review.upvotes);
@@ -118,10 +121,22 @@ export default function ReviewCard({ review, now, showDish = true }) {
               </span>
             ))}
           </div>
-          {showDish && item && (
-            <Link to={`/items/${item.id}`} className="muted small post-dish">
-              {item.name} · {item.diningHall}
-            </Link>
+          {showDish && postDishes.length > 1 ? (
+            <span className="muted small post-dish">
+              {postDishes.map((d, i) => (
+                <span key={d.id}>
+                  {i > 0 && " + "}
+                  <Link to={`/items/${d.id}`}>{d.name}</Link>
+                </span>
+              ))}
+            </span>
+          ) : (
+            showDish &&
+            item && (
+              <Link to={`/items/${item.id}`} className="muted small post-dish">
+                {item.name} · {item.diningHall}
+              </Link>
+            )
           )}
         </div>
         <span className="muted small">
@@ -210,7 +225,13 @@ export default function ReviewCard({ review, now, showDish = true }) {
       <div className="post-captions">
         {authors.map((a) => (
           <p key={a.id}>
-            {nameButton(a)} {review.parts?.[a.id]}
+            {nameButton(a)}{" "}
+            {dishOf(a.id) && postDishes.length > 1 && (
+              <Link to={`/items/${dishOf(a.id).id}`} className="muted small">
+                ({dishOf(a.id).name}){" "}
+              </Link>
+            )}
+            {review.parts?.[a.id]}
           </p>
         ))}
       </div>

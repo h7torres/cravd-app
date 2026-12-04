@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useData } from "../context/DataContext";
-import { publishMealReview, saveDraftPart, saveDraftPhoto, setInviteItem, skipReview, voteDish } from "../lib/actions";
-import { allergyConflicts, arr, compressImage, downIds, groupPicks, joinNames, participants, useNow, whenLabel } from "../lib/helpers";
+import { publishMealReview, saveDraftPart, saveDraftPhoto, setDishMode, setInviteItem, setMyDish, skipReview, voteDish } from "../lib/actions";
+import { allergyConflicts, arr, compressImage, dishFor, downIds, groupPicks, isSeparate, joinNames, participants, useNow, whenLabel } from "../lib/helpers";
 import Avatar from "../components/Avatar";
 import DishThumb from "../components/DishThumb";
 
@@ -43,6 +43,8 @@ export default function Meal() {
   const others = people.filter((id) => id !== me.id).map((id) => usersById[id]).filter(Boolean);
   const otherNames = joinNames(others.map((u) => u.name)) || "your friends";
   const item = invite.itemId ? itemsById[invite.itemId] : null;
+  const separate = isSeparate(invite);
+  const myDish = separate ? itemsById[dishFor(invite, me.id)] : null;
   const parts = invite.draft?.parts || {};
   const myText = draft ?? parts[me.id] ?? "";
   const allParts = { ...parts, [me.id]: myText };
@@ -76,8 +78,8 @@ export default function Meal() {
   function publish() {
     run(async () => {
       if (draft !== null) await saveDraftPart(invite.id, me.id, myText);
-      await publishMealReview(invite, allParts);
-      navigate(`/items/${invite.itemId}`);
+      const postedItemId = await publishMealReview(invite, allParts);
+      navigate(`/items/${postedItemId}`);
     });
   }
 
@@ -101,18 +103,34 @@ export default function Meal() {
     return (
       <div className="stack">
         <h1>Meal with {otherNames}</h1>
-        {item && (
-          <div className="row">
-            <DishThumb item={item} size={48} />
-            <strong>{item.name}</strong>
-          </div>
+        {separate ? (
+          people.map((uid) => {
+            const dish = itemsById[dishFor(invite, uid)];
+            return (
+              dish && (
+                <div key={uid} className="row">
+                  <DishThumb item={dish} size={40} />
+                  <span>
+                    <strong>{uid === me.id ? "You" : usersById[uid]?.name}</strong> had {dish.name}
+                  </span>
+                </div>
+              )
+            );
+          })
+        ) : (
+          item && (
+            <div className="row">
+              <DishThumb item={item} size={48} />
+              <strong>{item.name}</strong>
+            </div>
+          )
         )}
         <p className="muted">
           {invite.reviewId ? "You posted this together." : "No post, and that's fine. The meal still counts."}
         </p>
-        {invite.reviewId && item && (
+        {invite.reviewId && (myDish || item) && (
           <div>
-            <Link className="btn btn-primary" to={`/items/${item.id}`}>
+            <Link className="btn btn-primary" to={`/items/${(myDish || item).id}`}>
               See the post
             </Link>
           </div>
@@ -122,7 +140,7 @@ export default function Meal() {
   }
 
   const hasDown = downIds(invite).length > 0;
-  const composing = invite.status === "eating" || (invite.status === "open" && hasDown && item);
+  const composing = invite.status === "eating" || (invite.status === "open" && hasDown && (item || separate));
 
   // ---- Waiting for a yes, or picking a dish together ----
   if (!composing) {
@@ -137,7 +155,7 @@ export default function Meal() {
           </div>
           <p>
             <strong>{whenLabel(invite, now)}</strong>
-            {item ? ` · ${item.name} at ${item.diningHall}` : " · dish TBD"}
+            {separate ? " · separate plates" : item ? ` · ${item.name} at ${item.diningHall}` : " · dish TBD"}
           </p>
           {invite.note && <p className="muted">“{invite.note}”</p>}
         </div>
@@ -154,12 +172,19 @@ export default function Meal() {
   // ---- Accepted with a dish: post the meal together ----
   const missingTakes = people.filter((id) => !allParts[id]?.trim()).map((id) => (id === me.id ? "you" : usersById[id]?.name));
   const hasPhoto = Boolean(invite.draft?.photo);
-  const ready = hasPhoto && missingTakes.length === 0 && Boolean(invite.itemId);
+  const missingDishes = separate
+    ? people.filter((id) => !dishFor(invite, id)).map((id) => (id === me.id ? "you" : usersById[id]?.name))
+    : [];
+  const ready =
+    hasPhoto && missingTakes.length === 0 && (separate ? missingDishes.length === 0 : Boolean(invite.itemId));
 
   return (
     <div className="stack">
       <h1>Post your meal with {otherNames}</h1>
 
+      {separate ? (
+        <SeparatePlates invite={invite} people={people} busy={busy} run={run} />
+      ) : (
       <div className="card row">
         <DishThumb item={item} size={48} />
         <span className="grow">
@@ -185,6 +210,7 @@ export default function Meal() {
           </button>
         )}
       </div>
+      )}
 
       <section className="stack">
         <h2>1. Add one photo</h2>
@@ -199,7 +225,7 @@ export default function Meal() {
       <section className="stack">
         <h2>2. Your take</h2>
         <textarea
-          placeholder="What did you think?"
+          placeholder={myDish ? `How was the ${myDish.name}?` : "What did you think?"}
           value={myText}
           onChange={(e) => {
             setDraft(e.target.value);
@@ -236,7 +262,7 @@ export default function Meal() {
           </button>
           {!ready && (
             <p className="muted small">
-              Still needed: {[!hasPhoto && "a photo", missingTakes.length > 0 && `a take from ${joinNames(missingTakes)}`].filter(Boolean).join(" and ")}.
+              Still needed: {[separate && missingDishes.length > 0 && `a dish from ${joinNames(missingDishes)}`, !hasPhoto && "a photo", missingTakes.length > 0 && `a take from ${joinNames(missingTakes)}`].filter(Boolean).join(" and ")}.
             </p>
           )}
           <p className="muted small">It shows up on everyone's profile and adds a meal point for each of you.</p>
@@ -337,6 +363,62 @@ function PickTogether({ invite, people, busy, run }) {
       </select>
       {arr(Object.keys(votes)).length > 0 && (
         <p className="muted small">Anyone in the plan can lock in a dish once you agree.</p>
+      )}
+      <button className="btn btn-block" disabled={busy} onClick={() => run(() => setDishMode(invite.id, "separate"))}>
+        We'll each get our own plate
+      </button>
+    </section>
+  );
+}
+
+// Separate plates: everyone picks their own dish. You can only change yours.
+function SeparatePlates({ invite, people, busy, run }) {
+  const { me, items, itemsById, usersById } = useData();
+  const myOptions = items
+    .filter((i) => allergyConflicts(i, me).length === 0)
+    .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+
+  return (
+    <section className="stack">
+      <h2>Your plates</h2>
+      <p className="muted small">Everyone's getting their own dish. You'll still post the meal together.</p>
+      {people.map((uid) => {
+        const mine = uid === me.id;
+        const dish = itemsById[dishFor(invite, uid)];
+        return (
+          <div key={uid} className="card row">
+            <DishThumb item={dish} size={44} />
+            <span className="grow">
+              <strong className="small">{mine ? "You" : usersById[uid]?.name || "Someone"}</strong>
+              {dish ? (
+                <span className="block">
+                  {dish.name} <span className="muted small">· {dish.diningHall}</span>
+                </span>
+              ) : mine ? (
+                <select value="" disabled={busy} onChange={(e) => e.target.value && run(() => setMyDish(invite.id, me.id, e.target.value))}>
+                  <option value="">What are you getting?</option>
+                  {myOptions.map((i) => (
+                    <option key={i.id} value={i.id}>
+                      {i.emoji} {i.name} · {i.diningHall}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <span className="block muted small">Still picking</span>
+              )}
+            </span>
+            {mine && dish && invite.status === "open" && (
+              <button className="btn-link" disabled={busy} onClick={() => run(() => setMyDish(invite.id, me.id, ""))}>
+                Change
+              </button>
+            )}
+          </div>
+        );
+      })}
+      {invite.status === "open" && (
+        <button className="btn-link" disabled={busy} onClick={() => run(() => setDishMode(invite.id, "shared"))}>
+          Pick one dish together instead
+        </button>
       )}
     </section>
   );

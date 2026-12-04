@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useData } from "../context/DataContext";
 import { toggleFavorite } from "../lib/actions";
-import { allergyConflicts, arr, joinNames, sharedTags, useNow } from "../lib/helpers";
+import { allergyConflicts, arr, joinNames, reviewItemIds, sharedTags, useNow } from "../lib/helpers";
 import Avatar from "../components/Avatar";
 import DishThumb from "../components/DishThumb";
 import ReviewCard from "../components/ReviewCard";
@@ -36,7 +36,7 @@ export default function ItemDetail() {
     .map((f) => ({ f, tags: sharedTags(item, f) }))
     .filter((x) => x.tags.length > 0);
   const myMatches = sharedTags(item, me);
-  const itemReviews = reviews.filter((r) => r.itemId === item.id).sort((a, b) => b.createdAt - a.createdAt);
+  const itemReviews = reviews.filter((r) => reviewItemIds(r).includes(item.id)).sort((a, b) => b.createdAt - a.createdAt);
 
   const inviteHref = `/invite/new?item=${item.id}${
     friendFans.length ? `&to=${friendFans.map((f) => f.id).join(",")}` : ""

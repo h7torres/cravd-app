@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useUser } from "../context/UserContext";
 import { useData } from "../context/DataContext";
 import { createProfile } from "../lib/actions";
-import { clearFriendActivity, seedDemoData, seedFriendActivity } from "../lib/seed";
+import { clearAllFriends, clearFriendActivity, clearRehearsalData, seedDemoData, seedFriendActivity } from "../lib/seed";
 import { ALLERGENS, handleOf, itemKeywords, MAX_PREFS, PREFS } from "../lib/helpers";
 import Avatar from "../components/Avatar";
 
@@ -21,6 +21,8 @@ export default function Login() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [seedMsg, setSeedMsg] = useState("");
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [confirmFriends, setConfirmFriends] = useState(false);
 
   // Sample reviewers from the seed data aren't classmates, so they're hidden here
   const classmates = users
@@ -59,7 +61,8 @@ export default function Login() {
         prefs,
         allergens,
         shareAllergens,
-        classmateIds: classmates.map((u) => u.id),
+        // Nobody starts with friends: people add each other on the Friends page
+        classmateIds: [],
       });
       login(id);
       navigate("/");
@@ -89,6 +92,37 @@ export default function Login() {
     } catch (err) {
       console.error(err);
       setSeedMsg("Couldn't remove friend activity.");
+    }
+  }
+
+  async function clearRehearsal() {
+    setConfirmClear(false);
+    setSeedMsg("Clearing rehearsal data…");
+    try {
+      const c = await clearRehearsalData();
+      try {
+        localStorage.removeItem("cravdResultsSince");
+      } catch {
+        // ignore storage errors
+      }
+      setSeedMsg(
+        `Cleared ${c.invites} invites, ${c.reviews} posts, ${c.comments} comments and ${c.messages} messages. Accounts, dishes and sample posts were kept.`
+      );
+    } catch (err) {
+      console.error(err);
+      setSeedMsg("Couldn't clear rehearsal data. Check the console.");
+    }
+  }
+
+  async function clearFriends() {
+    setConfirmFriends(false);
+    setSeedMsg("Clearing friends lists…");
+    try {
+      const n = await clearAllFriends();
+      setSeedMsg(`Cleared the friends list for ${n} accounts. Everyone starts with no friends.`);
+    } catch (err) {
+      console.error(err);
+      setSeedMsg("Couldn't clear friends. Check the console.");
     }
   }
 
@@ -197,11 +231,9 @@ export default function Login() {
             <button className="btn btn-primary btn-block" disabled={busy || !ready} onClick={create}>
               {busy ? "Creating…" : "Create my food profile"}
             </button>
-            {classmates.length > 0 && (
-              <p className="muted small" style={{ textAlign: "center" }}>
-                You'll be connected with the {classmates.length} classmate{classmates.length === 1 ? "" : "s"} already here.
-              </p>
-            )}
+            <p className="muted small" style={{ textAlign: "center" }}>
+              Next, add your classmates on the Friends page.
+            </p>
           </div>
         )}
 
@@ -225,8 +257,8 @@ export default function Login() {
           <summary className="muted">Set up demo data</summary>
           <div className="stack" style={{ paddingTop: 10 }}>
             <p className="muted small">
-              Adds sample dishes and reviews from sample accounts so Explore isn't empty, and connects every classmate as
-              friends. Safe to run more than once.
+              Adds sample dishes and reviews from sample accounts so Explore isn't empty. Doesn't touch anyone's friends.
+              Safe to run more than once.
             </p>
             <div>
               <button className="btn btn-small" onClick={seed}>
@@ -244,6 +276,45 @@ export default function Login() {
               <button className="btn btn-small" onClick={removeActivity}>
                 Remove friend activity
               </button>
+            </div>
+            <p className="muted small">
+              Before a new demo: clear everything from the last run (invites, plans, posts, comments, messages). Everyone's
+              account, food profile and favorites stay, so classmates just log back in.
+            </p>
+            <div className="row wrap">
+              {confirmClear ? (
+                <>
+                  <button className="btn btn-small btn-primary" onClick={clearRehearsal}>
+                    Yes, clear it
+                  </button>
+                  <button className="btn btn-small" onClick={() => setConfirmClear(false)}>
+                    Cancel
+                  </button>
+                </>
+              ) : (
+                <button className="btn btn-small" onClick={() => setConfirmClear(true)}>
+                  Clear rehearsal data
+                </button>
+              )}
+            </div>
+            <p className="muted small">
+              Empty everyone's friends list (and pending requests) so people add each other during the demo.
+            </p>
+            <div className="row wrap">
+              {confirmFriends ? (
+                <>
+                  <button className="btn btn-small btn-primary" onClick={clearFriends}>
+                    Yes, clear all friends
+                  </button>
+                  <button className="btn btn-small" onClick={() => setConfirmFriends(false)}>
+                    Cancel
+                  </button>
+                </>
+              ) : (
+                <button className="btn btn-small" onClick={() => setConfirmFriends(true)}>
+                  Clear everyone's friends
+                </button>
+              )}
             </div>
             {seedMsg && <p className="small">{seedMsg}</p>}
             <div>

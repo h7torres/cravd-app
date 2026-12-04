@@ -188,7 +188,7 @@ export default function Profile() {
             Invite {user.name}
           </Link>
           <Link className="btn" to={`/messages/${threadIdFor(me.id, user.id)}`}>Message</Link>
-          <Link className="btn" to={`/blend?with=${user.id}`}>Blend tastes</Link>
+          <Link className="btn" to={`/blend/loading?with=${user.id}`}>Blend tastes</Link>
           <FollowButton me={me} user={user} />
         </div>
       )}
