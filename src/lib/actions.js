@@ -5,6 +5,7 @@ import {
   collection,
   deleteDoc,
   doc,
+  runTransaction,
   updateDoc,
   writeBatch,
 } from "firebase/firestore";
@@ -70,7 +71,7 @@ export function removeFriend(a, b) {
 const URGENCY_MINUTES = { now: 0, 10: 10, 20: 20 };
 
 // `source` records which part of the app the invite came from (for the demo evaluation)
-export function sendInvite({ fromId, toIds, itemId, urgency, plannedFor, note, visibility, source, mode }) {
+export function sendInvite({ fromId, toIds, itemId, urgency, plannedFor, note, visibility, source, mode, spots }) {
   const now = Date.now();
   const meetAt = urgency === "planned" ? plannedFor : now + URGENCY_MINUTES[urgency] * MIN;
   const expiresAt = urgency === "planned" ? meetAt + 60 * MIN : meetAt + 15 * MIN;
@@ -88,10 +89,36 @@ export function sendInvite({ fromId, toIds, itemId, urgency, plannedFor, note, v
     createdAt: now,
     source: source || "other",
     mode: mode || (toIds.length > 1 ? "group" : "single"),
+    // How many people can come besides the inviter. null = no limit.
+    spots: spots || null,
+  });
+}
+
+// Thrown when someone says yes after the last spot was taken
+export class TableFullError extends Error {
+  constructor() {
+    super("The table is full.");
+    this.code = "table-full";
+  }
+}
+
+// Every "yes" goes through here, so two people can't grab the last spot at once
+async function sayYes(inviteId, uid, extra = {}) {
+  const ref = doc(db, "invites", inviteId);
+  await runTransaction(db, async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists()) throw new Error("This invite no longer exists.");
+    const inv = snap.data();
+    const going = Object.entries(inv.responses || {}).filter(
+      ([id, r]) => r === "down" && id !== uid && id !== inv.fromId
+    ).length;
+    if (inv.spots && going >= inv.spots) throw new TableFullError();
+    tx.update(ref, { [`responses.${uid}`]: "down", [`respondedAt.${uid}`]: Date.now(), ...extra });
   });
 }
 
 export function respondToInvite(inviteId, uid, response) {
+  if (response === "down") return sayYes(inviteId, uid);
   return updateDoc(doc(db, "invites", inviteId), {
     [`responses.${uid}`]: response,
     [`respondedAt.${uid}`]: Date.now(),
@@ -99,10 +126,7 @@ export function respondToInvite(inviteId, uid, response) {
 }
 
 export function joinOpenTable(inviteId, uid) {
-  return updateDoc(doc(db, "invites", inviteId), {
-    [`responses.${uid}`]: "down",
-    [`respondedAt.${uid}`]: Date.now(),
-  });
+  return sayYes(inviteId, uid);
 }
 
 export function cancelInvite(inviteId) {
@@ -111,20 +135,13 @@ export function cancelInvite(inviteId) {
 
 // Yes to lunch, but I'm getting my own plate instead of the invited dish
 export function respondWithOwnDish(inviteId, uid) {
-  return updateDoc(doc(db, "invites", inviteId), {
-    [`responses.${uid}`]: "down",
-    [`respondedAt.${uid}`]: Date.now(),
-    dishMode: "separate",
-    [`dishes.${uid}`]: null,
-  });
+  return sayYes(inviteId, uid, { dishMode: "separate", [`dishes.${uid}`]: null });
 }
 
 // Yes to lunch, but not that dish: reopen picking one dish together.
 // The original dish stays in the running as the inviter's vote.
 export function respondPickTogether(invite, uid) {
-  return updateDoc(doc(db, "invites", invite.id), {
-    [`responses.${uid}`]: "down",
-    [`respondedAt.${uid}`]: Date.now(),
+  return sayYes(invite.id, uid, {
     dishMode: "shared",
     itemId: null,
     ...(invite.itemId ? { [`votes.${invite.fromId}`]: invite.itemId } : {}),

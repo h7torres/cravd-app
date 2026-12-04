@@ -140,11 +140,15 @@ export default function Login() {
   return (
     <div className="app-shell">
       <main className="page stack">
-        <div className="hero">
+        <div className="hero login-hero">
+          <span className="login-hero-plate" aria-hidden="true">
+            🍽️
+          </span>
           <span className="wordmark" role="heading" aria-level={1}>
             cravd<span>.</span>
           </span>
-          <p className="muted">Find who's free, pick a dish, eat together.</p>
+          <p className="login-hero-tag">Lunch is better with a friend.</p>
+          <p className="login-hero-sub">Find who's free, pick a dish, eat together.</p>
         </div>
 
         <div className="tabs">
