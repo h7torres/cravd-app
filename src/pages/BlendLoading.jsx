@@ -37,7 +37,7 @@ export default function BlendLoading() {
         justifyContent: "center",
         gap: 24,
         padding: 24,
-        background: "var(--bg, #FFF6E9)",
+        background: "var(--bg)",
         color: "var(--ink)",
         textAlign: "center",
       }}
@@ -68,14 +68,14 @@ export default function BlendLoading() {
         style={{ width: "50%", maxWidth: 216, height: "auto", display: "block" }}
         aria-hidden="true"
       >
-        <circle cx="100" cy="100" r="91" fill="none" stroke="#b5a78e" strokeWidth="2" opacity="0.3" />
+        <circle cx="100" cy="100" r="91" fill="none" stroke="var(--muted)" strokeWidth="2" opacity="0.3" />
         {Array.from({ length: SLICE_COUNT }, (_, i) => (
           <g key={i} transform={`rotate(${i * (360 / SLICE_COUNT)} 100 100)`}>
             <g
               className="blend-pizza-slice"
               style={{ animationDelay: `${i * SLICE_DELAY_MS}ms`, animationDuration: `${SLICE_DURATION_MS}ms` }}
             >
-              <path d="M100 100 L100 9 A91 91 0 0 1 164.3467 35.6533 Z" fill="#E0A04A" stroke="var(--bg, #FFF6E9)" strokeWidth="1.5" strokeLinejoin="round" />
+              <path d="M100 100 L100 9 A91 91 0 0 1 164.3467 35.6533 Z" fill="#E0A04A" stroke="var(--bg)" strokeWidth="1.5" strokeLinejoin="round" />
               <path d="M101 97 L101 21 A79 79 0 0 1 155.1543 44.8457 Z" fill="#F6C453" stroke="#D9482B" strokeWidth="2" strokeLinejoin="round" />
               <circle cx="116" cy="37" r="6" fill="#C0392B" />
               <circle cx="134" cy="49" r="5" fill="#C0392B" />
@@ -84,7 +84,7 @@ export default function BlendLoading() {
           </g>
         ))}
       </svg>
-      <h1 style={{ margin: 0, fontSize: 26, fontWeight: 700 }}>
+      <h1 style={{ margin: 0 }}>
         Blending your tastes!
       </h1>
     </div>
