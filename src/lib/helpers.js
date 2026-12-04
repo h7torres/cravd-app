@@ -208,7 +208,7 @@ export function initials(name = "?") {
   );
 }
 
-const AVATAR_COLORS = ["#2742d6", "#12a16b", "#d93a3a", "#7048e8", "#e8590c", "#0b8a9c", "#c2255c", "#5c6bc0"];
+const AVATAR_COLORS = ["#1b2b5e", "#2f4a9e", "#0b8a9c", "#12a16b", "#e8590c", "#c2255c", "#7048e8", "#5c6bc0"];
 
 export function colorFor(key = "") {
   let h = 0;
