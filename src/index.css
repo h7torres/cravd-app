@@ -3,21 +3,49 @@
 }
 
 :root {
-  /* Cravd palette: cool paper, deep ink, cobalt for actions, yolk for "you picked this" */
-  --bg: #eef0f7;
+  /* Craved palette: cool paper, navy for actions and brand, yolk as the one warm accent */
+  --bg: #f2f4f9;
   --card: #ffffff;
-  --ink: #151935;
+  --ink: #121d42;
   --muted: #646a8a;
   --line: #dde1ee;
-  --accent: #2742d6;
-  --accent-soft: #e3e8ff;
+
+  /* Brand navy */
+  --primary: #1b2b5e;
+  --primary-dark: #121d42;
+  --primary-soft: #e6eaf5;
+  --on-primary: #ffffff;
+  --on-primary-muted: #c9d0ea;
+
+  /* Older names still used across the stylesheet; they point at the navy */
+  --accent: var(--primary);
+  --accent-soft: var(--primary-soft);
+
   --yolk: #ffc94a;
   --yolk-soft: #fff3cf;
   --free: #12a16b;
   --free-soft: #ddf5ea;
   --chili: #d93a3a;
   --chili-soft: #fde7e7;
-  --radius: 18px;
+  --overlay: rgba(18, 29, 66, 0.55);
+
+  /* Type scale */
+  --text-2xs: 11px;
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-base: 15px;
+  --text-input: 16px;
+  --text-lg: 17px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+
+  /* Corner radii */
+  --radius-sm: 12px;
+  --radius: 16px;
+  --radius-lg: 22px;
+
+  /* Fonts: Bricolage Grotesque for headings, names and the wordmark; Figtree for everything else */
   --display: "Bricolage Grotesque", "Figtree", system-ui, sans-serif;
   --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
@@ -25,7 +53,7 @@
 body {
   margin: 0;
   font-family: var(--body);
-  font-size: 15px;
+  font-size: var(--text-base);
   background: var(--bg);
   color: var(--ink);
   line-height: 1.45;
@@ -37,12 +65,12 @@ a {
 }
 
 h1 {
-  font-size: 26px;
+  font-size: var(--text-2xl);
   margin: 4px 0 8px;
 }
 
 h2 {
-  font-size: 17px;
+  font-size: var(--text-lg);
   margin: 14px 0 4px;
 }
 
@@ -96,7 +124,7 @@ p {
 }
 
 .small {
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .empty {
@@ -106,12 +134,12 @@ p {
 
 .error {
   color: var(--chili);
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 
 .success {
   color: var(--free);
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 
 /* Cards */
@@ -127,13 +155,13 @@ p {
 }
 
 .top-pick {
-  background: var(--ink);
-  color: #fff;
-  border-color: var(--ink);
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
 }
 
 .top-pick .muted {
-  color: #b9bedb;
+  color: var(--on-primary-muted);
 }
 
 /* Buttons */
@@ -142,10 +170,10 @@ p {
   align-items: center;
   gap: 6px;
   padding: 9px 16px;
-  font-size: 14px;
+  font-size: var(--text-md);
   font-weight: 600;
   color: var(--ink);
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--line);
   border-radius: 999px;
   cursor: pointer;
@@ -161,12 +189,12 @@ p {
 .btn-primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-primary);
 }
 
 .btn-small {
   padding: 6px 12px;
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 
 .btn-block {
@@ -175,9 +203,9 @@ p {
 }
 
 .btn-on {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #fff;
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
 }
 
 .btn-liked {
@@ -188,7 +216,7 @@ p {
 .btn-link {
   align-self: flex-start;
   padding: 0;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--muted);
   background: none;
   border: none;
@@ -203,10 +231,10 @@ select {
   width: 100%;
   padding: 10px 12px;
   font: inherit;
-  font-size: 15px;
-  background: #fff;
+  font-size: var(--text-base);
+  background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
 }
 
 textarea {
@@ -222,7 +250,7 @@ label.check {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 14px;
+  font-size: var(--text-md);
   cursor: pointer;
 }
 
@@ -245,9 +273,9 @@ label.check input {
 
 .chip {
   padding: 6px 12px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--ink);
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--line);
   border-radius: 999px;
   cursor: pointer;
@@ -259,9 +287,9 @@ label.check input {
 }
 
 .chip-on {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: #fff;
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
 }
 
 .chip-match {
@@ -285,7 +313,7 @@ label.check input {
   justify-content: center;
   flex-shrink: 0;
   border-radius: 50%;
-  color: #fff;
+  color: var(--on-primary);
   font-weight: 700;
 }
 
@@ -306,7 +334,7 @@ label.check input {
   min-height: 9px;
   border-radius: 50%;
   background: var(--free);
-  border: 2px solid #fff;
+  border: 2px solid var(--card);
 }
 
 .dish-thumb {
@@ -315,7 +343,7 @@ label.check input {
   justify-content: center;
   flex-shrink: 0;
   overflow: hidden;
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   background: var(--yolk-soft);
 }
 
@@ -356,7 +384,7 @@ label.check input {
   width: 100%;
   max-height: 300px;
   object-fit: cover;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
 }
 
 .review-part {
@@ -365,7 +393,7 @@ label.check input {
 }
 
 .review-part .name {
-  font-size: 14px;
+  font-size: var(--text-md);
   font-weight: 700;
   text-decoration: none;
 }
@@ -376,7 +404,7 @@ label.check input {
 }
 
 .signal {
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--accent);
 }
@@ -406,7 +434,7 @@ label.check input {
   text-align: center;
   color: var(--muted);
   border: 2px dashed var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
@@ -450,12 +478,12 @@ label.check input {
   gap: 12px;
   width: 100%;
   padding: 12px;
-  font-size: 16px;
+  font-size: var(--text-input);
   text-align: left;
   color: var(--ink);
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
@@ -477,7 +505,7 @@ label.check input {
   width: 100%;
   max-width: 480px;
   padding: 10px 6px calc(10px + env(safe-area-inset-bottom));
-  background: #fff;
+  background: var(--card);
   border-top: 1px solid var(--line);
   transform: translateX(-50%);
 }
@@ -485,20 +513,20 @@ label.check input {
 .nav a {
   position: relative;
   padding: 6px 8px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--muted);
   text-decoration: none;
 }
 
 .nav a.active {
-  color: var(--ink);
+  color: var(--primary);
   font-weight: 700;
 }
 
 .nav a.nav-invite {
   padding: 8px 14px;
   font-weight: 700;
-  color: #fff;
+  color: var(--on-primary);
   background: var(--accent);
   border-radius: 999px;
 }
@@ -508,9 +536,9 @@ label.check input {
   top: -2px;
   right: -6px;
   padding: 1px 5px;
-  font-size: 10px;
+  font-size: var(--text-2xs);
   font-weight: 700;
-  color: #fff;
+  color: var(--on-primary);
   background: var(--accent);
   border-radius: 999px;
 }
@@ -529,7 +557,7 @@ label.check input {
   align-items: center;
   justify-content: center;
   color: var(--ink);
-  background: #fff;
+  background: var(--card);
   border: 1px solid var(--line);
   border-radius: 50%;
   text-decoration: none;
@@ -541,8 +569,8 @@ label.check input {
 .message-preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 230px; }
 .message-row-meta { display: flex; align-items: flex-end; flex-direction: column; gap: 8px; }
 .message-unread-dot { width: 11px; height: 11px; background: var(--accent); border-radius: 50%; }
-.sheet-backdrop { position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center; background: #0008; }
-.sheet { width: 100%; max-width: 480px; max-height: 87vh; overflow-y: auto; border-radius: 18px 18px 0 0; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+.sheet-backdrop { position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center; background: var(--overlay); }
+.sheet { width: 100%; max-width: 480px; max-height: 87vh; overflow-y: auto; border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
 .sheet h2 { margin: 0; }
 .sheet button, .message-thread button, .message-row, .dish-picker-list button { min-height: 44px; }
 .dish-picker-list { max-height: 220px; overflow-y: auto; }
@@ -553,10 +581,10 @@ label.check input {
 .message-history { min-height: 45vh; padding: 8px 0 20px; }
 .message-bubble-wrap { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
 .message-mine { align-items: flex-end; }
-.message-bubble { max-width: 86%; overflow-wrap: anywhere; padding: 12px; border-radius: 16px; }
+.message-bubble { max-width: 86%; overflow-wrap: anywhere; padding: 12px; border-radius: var(--radius); }
 .message-bubble-mine { background: var(--accent-soft); border-bottom-right-radius: 4px; }
-.message-bubble-theirs { background: #fff; border: 1px solid var(--line); border-bottom-left-radius: 4px; }
-.message-timestamp { font-size: 11px; padding: 0 5px; }
+.message-bubble-theirs { background: var(--card); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+.message-timestamp { font-size: var(--text-2xs); padding: 0 5px; }
 .message-dish, .invite-message-dish { text-decoration: none; }
 .invite-message-dish { display: flex; flex-direction: column; gap: 4px; }
 .invite-message-dish .dish-thumb { height: 150px !important; }
@@ -592,11 +620,11 @@ label.check input {
 .chip-warn-on {
   background: var(--chili);
   border-color: var(--chili);
-  color: #fff;
+  color: var(--on-primary);
 }
 
 .allergy-warn {
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   color: var(--chili);
 }
@@ -606,7 +634,7 @@ details summary {
 }
 
 .pick-voted {
-  border-color: var(--ink);
+  border-color: var(--primary);
 }
 
 /* Review posts (collab-post style) */
@@ -636,11 +664,11 @@ details summary {
 
 .avatar-stack .avatar + .avatar {
   margin-left: -10px;
-  box-shadow: 0 0 0 2px #fff;
+  box-shadow: 0 0 0 2px var(--card);
 }
 
 .post-names {
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 
 .post-dish {
@@ -677,7 +705,7 @@ details summary {
   justify-content: center;
   width: 36px;
   height: 36px;
-  font-size: 20px;
+  font-size: var(--text-xl);
   color: var(--ink);
   background: none;
   border: none;
@@ -711,14 +739,14 @@ details summary {
   padding: 10px;
   background: var(--bg);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
 }
 
 .post-captions {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 
 .post-comments {
@@ -729,12 +757,12 @@ details summary {
 
 .comment-form input {
   padding: 8px 10px;
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 
 .comment-delete {
   margin-left: 6px;
-  font-size: 12px;
+  font-size: var(--text-xs);
 }
 
 .chip-points {
@@ -755,7 +783,7 @@ details summary {
   gap: 4px;
   padding: 0 8px;
   border-radius: 999px;
-  font-size: 14px;
+  font-size: var(--text-md);
   font-weight: 600;
   color: var(--muted);
 }
@@ -796,14 +824,14 @@ details summary {
 .photo-credit {
   align-self: flex-end;
   margin-top: -6px;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   color: var(--muted);
   text-decoration: none;
 }
 
 .demo-tag {
   padding: 2px 8px;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   cursor: default;
 }
 
@@ -812,7 +840,7 @@ details summary {
   padding: 8px 10px;
   background: var(--card);
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
 }
 
 /* Live invite alerts */
@@ -831,9 +859,9 @@ details summary {
   flex-direction: column;
   gap: 8px;
   padding: 10px 12px;
-  background: #fff;
+  background: var(--card);
   border: 2px solid var(--accent);
-  border-radius: 14px;
+  border-radius: var(--radius);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
   animation: alert-in 0.25s ease-out;
 }
@@ -873,7 +901,7 @@ details summary {
 }
 
 .stat-value {
-  font-size: 22px;
+  font-size: var(--text-xl);
   font-weight: 700;
 }
 
@@ -911,14 +939,14 @@ h2,
 }
 
 h1 {
-  font-size: 30px;
+  font-size: var(--text-2xl);
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.1;
 }
 
 h2 {
-  font-size: 19px;
+  font-size: var(--text-lg);
   font-weight: 700;
   letter-spacing: -0.01em;
 }
@@ -945,12 +973,12 @@ a {
   align-items: center;
   justify-content: space-between;
   padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
-  background: rgba(238, 240, 247, 0.92);
+  background: rgba(242, 244, 249, 0.92);
   backdrop-filter: blur(10px);
 }
 
 .wordmark {
-  font-size: 26px;
+  font-size: var(--text-2xl);
   font-weight: 800;
   letter-spacing: -0.04em;
   color: var(--ink);
@@ -958,7 +986,7 @@ a {
 }
 
 .wordmark span {
-  color: var(--accent);
+  color: var(--yolk);
 }
 
 .messages-icon {
@@ -1003,15 +1031,15 @@ a {
 }
 
 .btn-primary {
-  color: #fff;
+  color: var(--on-primary);
   background: var(--accent);
   border-color: var(--accent);
 }
 
 .btn-on {
-  color: #fff;
-  background: var(--ink);
-  border-color: var(--ink);
+  color: var(--on-primary);
+  background: var(--primary);
+  border-color: var(--primary);
 }
 
 .btn-small {
@@ -1022,7 +1050,7 @@ a {
 .chip {
   padding: 7px 14px;
   font-family: var(--body);
-  font-size: 14px;
+  font-size: var(--text-md);
   font-weight: 600;
   color: var(--ink);
   border-color: var(--line);
@@ -1050,7 +1078,7 @@ a {
 }
 
 .chip-warn-on {
-  color: #fff;
+  color: var(--on-primary);
   background: var(--chili);
   border-color: var(--chili);
 }
@@ -1074,7 +1102,7 @@ textarea,
 select {
   font-family: var(--body);
   border-color: var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-sm);
 }
 
 input:focus,
@@ -1100,13 +1128,13 @@ select:focus {
   gap: 2px;
   min-width: 56px;
   padding: 4px 6px;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   font-weight: 600;
   color: var(--muted);
 }
 
 .nav a.active {
-  color: var(--ink);
+  color: var(--primary);
   font-weight: 700;
 }
 
@@ -1138,7 +1166,7 @@ select:focus {
   padding: 1px 5px;
   text-align: center;
   background: var(--chili);
-  border: 2px solid #fff;
+  border: 2px solid var(--card);
 }
 
 /* ---- Avatars ---- */
@@ -1199,7 +1227,7 @@ select:focus {
   justify-content: center;
   width: 24px;
   height: 24px;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 800;
   color: var(--ink);
   background: var(--yolk);
@@ -1211,7 +1239,7 @@ select:focus {
   max-width: 76px;
   overflow: hidden;
   font-family: var(--display);
-  font-size: 14px;
+  font-size: var(--text-md);
   font-weight: 700;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -1219,25 +1247,25 @@ select:focus {
 
 .active-zone {
   margin-top: -4px;
-  font-size: 11px;
+  font-size: var(--text-2xs);
   color: var(--muted);
 }
 
 .send-bar {
   padding: 14px;
-  background: var(--ink);
-  color: #fff;
+  background: var(--primary);
+  color: var(--on-primary);
   border: none;
   border-radius: var(--radius);
 }
 
 .send-bar .muted,
 .send-bar .btn-link {
-  color: #b9bedb;
+  color: var(--on-primary-muted);
 }
 
 .send-bar .chip {
-  color: #fff;
+  color: var(--on-primary);
   background: transparent;
   border-color: rgba(255, 255, 255, 0.3);
 }
@@ -1249,7 +1277,7 @@ select:focus {
 }
 
 .send-bar .btn {
-  color: #fff;
+  color: var(--on-primary);
   background: transparent;
   border-color: rgba(255, 255, 255, 0.3);
 }
@@ -1262,7 +1290,7 @@ select:focus {
 
 /* ---- Posts ---- */
 .post {
-  border-radius: 22px;
+  border-radius: var(--radius-lg);
 }
 
 .post-photo .dish-thumb {
@@ -1270,7 +1298,7 @@ select:focus {
 }
 
 .post-names {
-  font-size: 15px;
+  font-size: var(--text-base);
   line-height: 1.2;
 }
 
@@ -1315,24 +1343,24 @@ select:focus {
 
 .dish-card strong {
   font-family: var(--display);
-  font-size: 15px;
+  font-size: var(--text-base);
   line-height: 1.2;
 }
 
 /* ---- Live alerts ---- */
 .live-alert {
   border: none;
-  background: var(--ink);
-  color: #fff;
+  background: var(--primary);
+  color: var(--on-primary);
   box-shadow: 0 10px 30px rgba(21, 25, 53, 0.35);
 }
 
 .live-alert .muted {
-  color: #b9bedb;
+  color: var(--on-primary-muted);
 }
 
 .live-alert .btn {
-  color: #fff;
+  color: var(--on-primary);
   background: transparent;
   border-color: rgba(255, 255, 255, 0.3);
 }
@@ -1354,13 +1382,13 @@ select:focus {
 }
 
 .pick {
-  border-radius: 16px;
+  border-radius: var(--radius);
   border-color: var(--line);
 }
 
 /* ---- Results ---- */
 .stat-value {
-  font-size: 26px;
+  font-size: var(--text-2xl);
   font-weight: 800;
 }
 
