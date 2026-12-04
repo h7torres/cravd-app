@@ -125,13 +125,14 @@ export default function Results() {
 
   function downloadCsv() {
     const rows = [
-      ["inviteId", "from", "to", "source", "mode", "urgency", "hadDishAtSend", "createdAt", "accepted", "dishPicked", "posted"],
+      ["inviteId", "from", "to", "source", "mode", "spots", "urgency", "hadDishAtSend", "createdAt", "accepted", "dishPicked", "posted"],
       ...sent.map((inv) => [
         inv.id,
         usersById[inv.fromId]?.name || inv.fromId,
         arr(inv.toIds).map((id) => usersById[id]?.name || id).join(" / "),
         inv.source,
         inv.mode || "single",
+        inv.spots || "no limit",
         inv.urgency,
         inv.dishPickedAt ? "no" : inv.itemId ? "yes" : "no",
         new Date(inv.createdAt).toISOString(),
@@ -222,6 +223,14 @@ export default function Results() {
             <p>Group invite: {byMode.group || 0}</p>
             <p>Individual invites (sent separately): {byMode.individual || 0}</p>
             <p>Said yes but each got their own plate: {separatePlates.length}</p>
+            <p>
+              Set a party size: {sent.filter((inv) => inv.spots).length}
+              {sent.some((inv) => inv.spots) &&
+                ` (avg table of ${(
+                  sent.filter((inv) => inv.spots).reduce((n, inv) => n + inv.spots + 1, 0) /
+                  sent.filter((inv) => inv.spots).length
+                ).toFixed(1)})`}
+            </p>
           </div>
         </section>
 

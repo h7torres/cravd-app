@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { useData } from "../context/DataContext";
 import { respondToInvite } from "../lib/actions";
-import { arr, isLive, joinNames, useNow, whenLabel } from "../lib/helpers";
+import { arr, isFull, isLive, joinNames, useNow, whenLabel } from "../lib/helpers";
 import Avatar from "./Avatar";
 
 const SEEN_KEY = "cravdSeenYes";
@@ -34,6 +34,7 @@ export default function LiveAlerts() {
         inv.fromId !== me.id &&
         arr(inv.toIds).includes(me.id) &&
         !inv.responses?.[me.id] &&
+        !isFull(inv) &&
         !dismissed.has(inv.id)
     )
     .sort((a, b) => b.createdAt - a.createdAt);

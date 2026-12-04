@@ -1668,3 +1668,377 @@ select:focus {
   font-size: 14px;
   pointer-events: none;
 }
+
+
+/* ==========================================================================
+   Redesign (Dec 2026): Grab-style layout in UC San Diego colors
+   Navy header band, soft shadowed cards instead of hairlines, pill buttons,
+   UCSD Blue for actions, UCSD Yellow for the one big call to action.
+   Official palette: Navy #182B49, Blue #00629B, Yellow #FFCD00, Gold #C69214.
+   ========================================================================== */
+
+:root {
+  --navy: #182b49;
+  --ucsd-blue: #00629b;
+  --ucsd-yellow: #ffcd00;
+  --ucsd-gold: #c69214;
+
+  --bg: #f3f5f8;
+  --card: #ffffff;
+  --ink: #182b49;
+  --muted: #5b6b82;
+  --line: #e3e8ef;
+
+  --primary: #00629b;
+  --primary-dark: #004a75;
+  --primary-soft: #e3eff7;
+  --on-primary: #ffffff;
+  --on-primary-muted: #cfe0ec;
+
+  --yolk: #ffcd00;
+  --yolk-soft: #fff6cc;
+  --overlay: rgba(24, 43, 73, 0.55);
+
+  --radius-sm: 12px;
+  --radius: 18px;
+  --radius-lg: 24px;
+  --shadow: 0 2px 10px rgba(24, 43, 73, 0.08);
+  --shadow-lift: 0 6px 20px rgba(24, 43, 73, 0.12);
+
+  /* One clean sans everywhere, heavier for headings */
+  --display: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+h1 {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+h2 {
+  font-weight: 800;
+  font-size: var(--text-lg);
+}
+
+/* ---- Navy header band ---- */
+.top-actions {
+  background: var(--navy);
+  backdrop-filter: none;
+  padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+}
+
+.top-actions .wordmark {
+  color: #ffffff;
+}
+
+.wordmark span {
+  color: var(--ucsd-yellow);
+}
+
+.top-actions .messages-icon {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+  border: 0;
+}
+
+.top-actions .messages-icon:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.page {
+  padding: 16px 16px 20px;
+}
+
+/* ---- Surfaces: shadows instead of hairlines ---- */
+.card {
+  border: 0;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+a.card:hover,
+a.plan-card:hover {
+  box-shadow: var(--shadow-lift);
+}
+
+.top-pick {
+  background: var(--navy);
+  box-shadow: var(--shadow-lift);
+}
+
+.top-pick .btn-primary {
+  color: var(--navy);
+  background: var(--ucsd-yellow);
+  border-color: var(--ucsd-yellow);
+}
+
+/* ---- Buttons: pills ---- */
+.btn {
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink);
+}
+
+.btn-primary {
+  color: var(--on-primary);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-dark);
+  border-color: var(--primary-dark);
+}
+
+/* Full-width buttons are the screen's main action: big and yellow */
+.btn-block.btn-primary {
+  min-height: 52px;
+  font-size: var(--text-lg);
+  color: var(--navy);
+  background: var(--ucsd-yellow);
+  border-color: var(--ucsd-yellow);
+}
+
+.btn-block.btn-primary:hover:not(:disabled) {
+  background: #f2c200;
+  border-color: #f2c200;
+}
+
+.btn-on {
+  background: var(--navy);
+  border-color: var(--navy);
+}
+
+.btn-link {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+/* ---- Chips: selected = UCSD Blue ---- */
+.chip {
+  border-radius: 999px;
+  background: var(--card);
+  border-color: var(--line);
+}
+
+.chip-on {
+  color: #ffffff;
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+.chip-match {
+  color: var(--navy);
+  background: var(--yolk-soft);
+  border-color: transparent;
+}
+
+/* ---- Inputs: soft filled fields ---- */
+input,
+textarea,
+select {
+  background: var(--bg);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  background: #ffffff;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+
+/* ---- Bottom nav ---- */
+.nav {
+  background: #ffffff;
+  border-top: 0;
+  box-shadow: 0 -2px 12px rgba(24, 43, 73, 0.06);
+}
+
+.nav a.active {
+  color: var(--primary);
+}
+
+.nav a.nav-invite,
+.nav a.nav-invite.active {
+  color: var(--navy);
+  background: var(--ucsd-yellow);
+  border-color: #ffffff;
+  box-shadow: 0 4px 12px rgba(198, 146, 20, 0.35);
+}
+
+/* ---- Home: greeting band, search and shortcut tiles ---- */
+.home-hero {
+  margin: -16px -16px 0;
+  padding: 4px 16px 48px;
+  color: #ffffff;
+  background: var(--navy);
+}
+
+.home-hero h1 {
+  margin: 2px 0 14px;
+  color: #ffffff;
+}
+
+.home-hero-hi {
+  color: #b9c4d6;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.home-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  color: var(--muted);
+  background: #ffffff;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  font-size: var(--text-md);
+}
+
+.quick-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin-top: -34px;
+  padding: 14px 6px;
+  background: #ffffff;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lift);
+}
+
+.quick-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.quick-tile-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  font-size: 26px;
+  background: var(--primary-soft);
+  border-radius: 16px;
+  transition: transform 0.1s;
+}
+
+.quick-tile:active .quick-tile-icon {
+  transform: scale(0.94);
+}
+
+.quick-tile-icon.is-gold {
+  background: var(--yolk-soft);
+}
+
+/* ---- Sign up: navy hero ---- */
+.login-hero {
+  position: relative;
+  align-items: flex-start;
+  margin: -16px -16px 8px;
+  padding: calc(56px + env(safe-area-inset-top)) 20px 28px;
+  text-align: left;
+  color: #ffffff;
+  background: var(--navy);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  overflow: hidden;
+}
+
+.login-hero .wordmark {
+  color: #ffffff;
+}
+
+.login-hero-tag {
+  max-width: 220px;
+  color: #ffffff;
+  font-family: var(--display);
+  font-size: var(--text-xl);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.login-hero-sub {
+  color: #b9c4d6;
+  font-size: var(--text-md);
+}
+
+.login-hero-plate {
+  position: absolute;
+  top: calc(28px + env(safe-area-inset-top));
+  right: -18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 150px;
+  height: 150px;
+  font-size: 72px;
+  background: var(--ucsd-yellow);
+  border-radius: 50%;
+}
+
+/* ---- Section headers and small details ---- */
+.badge {
+  background: var(--chili);
+}
+
+.user-row + .user-row {
+  border-top-color: var(--line);
+}
+
+/* Live alerts sit inside the navy band so the header doesn't break up */
+.live-alerts {
+  top: calc(64px + env(safe-area-inset-top));
+  padding: 0 12px 10px;
+  background: var(--navy);
+}
+
+.live-alerts:empty {
+  display: none;
+}
+
+/* Fields on the gray page need a white fill to be visible */
+input,
+textarea,
+select {
+  background: #ffffff;
+  border: 1px solid var(--line);
+}
+
+/* Tabs: blue pill for the active one */
+.tabs {
+  gap: 8px;
+  padding: 4px;
+  background: #ffffff;
+  border: 0;
+  border-radius: 999px;
+  box-shadow: var(--shadow);
+}
+
+.tabs button {
+  flex: 1;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.tabs button.is-active {
+  color: #ffffff;
+  background: var(--primary);
+}
+
+.tabs button.chip-on {
+  color: #ffffff;
+  background: var(--primary);
+}

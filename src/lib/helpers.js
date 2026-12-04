@@ -335,3 +335,22 @@ export function reviewItemIds(review) {
   const ids = arr(review?.itemIds).filter(Boolean);
   return ids.length ? ids : [review?.itemId].filter(Boolean);
 }
+
+// ---- Party size ----
+// invite.spots = how many people can come besides the inviter (empty = no limit)
+export function spotsLeft(invite) {
+  if (!invite?.spots) return null;
+  return Math.max(0, invite.spots - downIds(invite).filter((id) => id !== invite.fromId).length);
+}
+
+export function isFull(invite) {
+  return spotsLeft(invite) === 0;
+}
+
+// "2 of 3 spots taken", "Table's full", or "" when there's no limit
+export function spotsLabel(invite) {
+  if (!invite?.spots) return "";
+  const left = spotsLeft(invite);
+  if (left === 0) return "Table's full";
+  return `${invite.spots - left} of ${invite.spots} spot${invite.spots === 1 ? "" : "s"} taken`;
+}

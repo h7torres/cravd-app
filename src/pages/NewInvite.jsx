@@ -12,6 +12,9 @@ const WHEN = [
   ["planned", "Later"],
 ];
 
+// How many people can come besides you. 0 = no limit.
+const SPOT_OPTIONS = [1, 2, 3, 4, 5, 0];
+
 const VISIBILITY = [
   ["friends", "Just who I picked"],
   ["followers", "My followers can join too"],
@@ -45,6 +48,7 @@ export default function NewInvite() {
   const [plannedFor, setPlannedFor] = useState(tomorrowNoon);
   const [note, setNote] = useState("");
   const [visibility, setVisibility] = useState("friends");
+  const [spots, setSpots] = useState(0);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
 
@@ -74,6 +78,7 @@ export default function NewInvite() {
         note: note.trim(),
         visibility,
         source: params.get("src") || "invite_tab",
+        spots: spots || null,
       });
       navigate("/");
     } catch (err) {
@@ -106,6 +111,30 @@ export default function NewInvite() {
             ))}
           </div>
         )}
+      </section>
+
+      <section className="stack">
+        <h2>How many people are coming with you?</h2>
+        <div className="chips">
+          {SPOT_OPTIONS.map((n) => (
+            <button key={n} className={`chip ${spots === n ? "chip-on" : ""}`} onClick={() => setSpots(n)}>
+              {n === 0 ? "No limit" : n}
+            </button>
+          ))}
+        </div>
+        <p className="muted small">
+          {spots === 0
+            ? "Anyone you invite can say yes."
+            : `A table for ${spots + 1}: you plus ${spots}. ${
+                toIds.length > spots
+                  ? `You picked ${toIds.length} people, so the first ${spots} to say yes get a spot.`
+                  : visibility !== "friends"
+                    ? `The first ${spots} to join get a spot.`
+                    : toIds.length < spots
+                      ? `Pick ${spots - toIds.length} more ${spots - toIds.length === 1 ? "friend" : "friends"}, or open the table below so others can fill it.`
+                      : "Everyone you picked has a spot."
+              }`}
+        </p>
       </section>
 
       <section className="stack">

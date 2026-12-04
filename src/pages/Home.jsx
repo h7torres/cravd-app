@@ -25,6 +25,18 @@ import StatusPanel from "../components/StatusPanel";
 
 const FEED_SIZE = 6;
 
+function greeting() {
+  const h = new Date().getHours();
+  return h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+}
+
+const SHORTCUTS = [
+  { to: "/invite/new?src=invite_tab", label: "Invite", icon: "🍽️" },
+  { to: "/blend/loading", label: "Blend", icon: "🍕", gold: true },
+  { to: "/explore", label: "Explore", icon: "🧭" },
+  { to: "/friends", label: "Friends", icon: "👋" },
+];
+
 // Home: who's active (and inviting them), your invites and plans, then what your
 // friends have been liking and posting.
 export default function Home() {
@@ -117,7 +129,61 @@ export default function Home() {
 
   return (
     <div className="stack">
-      <h1>Hungry, {me.name}?</h1>
+      <section className="home-hero">
+        <span className="home-hero-hi">{greeting()}</span>
+        <h1>Hungry, {me.name}?</h1>
+        <Link to="/explore" className="home-search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" />
+            <path d="m20 20-3.5-3.5" />
+          </svg>
+          Search dishes and dining halls
+        </Link>
+      </section>
+
+      <nav className="quick-tiles" aria-label="Shortcuts">
+        {SHORTCUTS.map((s) => (
+          <Link key={s.label} to={s.to} className="quick-tile">
+            <span className={`quick-tile-icon ${s.gold ? "is-gold" : ""}`} aria-hidden="true">
+              {s.icon}
+            </span>
+            {s.label}
+          </Link>
+        ))}
+      </nav>
+
+      {/* ---- Needs you first: invites to answer, then plans, then sent invites ----
+           Time-sensitive, actionable items go at the top of Home, where attention is highest
+           (NN/g scrolling and attention research). Each section only shows when it has something. */}
+      {incoming.length > 0 && (
+        <section className="stack">
+          <h2>Invites for you</h2>
+          {incoming.map((inv) => (
+            <InviteCard key={inv.id} invite={inv} now={now} mode="incoming" />
+          ))}
+        </section>
+      )}
+
+      {eating.length + plans.length > 0 && (
+        <section className="stack">
+          <h2>Your plans</h2>
+          {eating.map((inv) => (
+            <PlanCard key={inv.id} invite={inv} eating {...planProps} />
+          ))}
+          {plans.map((inv) => (
+            <PlanCard key={inv.id} invite={inv} {...planProps} />
+          ))}
+        </section>
+      )}
+
+      {waiting.length > 0 && (
+        <section className="stack">
+          <h2>Waiting on replies</h2>
+          {waiting.map((inv) => (
+            <InviteCard key={inv.id} invite={inv} now={now} mode="outgoing" />
+          ))}
+        </section>
+      )}
 
       {/* ---- Active now ---- */}
       <section className="stack">
@@ -201,37 +267,6 @@ export default function Home() {
 
         <StatusPanel me={me} now={now} />
       </section>
-
-      {/* ---- Invites & plans (only when there's something) ---- */}
-      {eating.length + plans.length > 0 && (
-        <section className="stack">
-          <h2>Your plans</h2>
-          {eating.map((inv) => (
-            <PlanCard key={inv.id} invite={inv} eating {...planProps} />
-          ))}
-          {plans.map((inv) => (
-            <PlanCard key={inv.id} invite={inv} {...planProps} />
-          ))}
-        </section>
-      )}
-
-      {incoming.length > 0 && (
-        <section className="stack">
-          <h2>Invites for you</h2>
-          {incoming.map((inv) => (
-            <InviteCard key={inv.id} invite={inv} now={now} mode="incoming" />
-          ))}
-        </section>
-      )}
-
-      {waiting.length > 0 && (
-        <section className="stack">
-          <h2>Waiting on replies</h2>
-          {waiting.map((inv) => (
-            <InviteCard key={inv.id} invite={inv} now={now} mode="outgoing" />
-          ))}
-        </section>
-      )}
 
       {/* ---- What friends are liking and posting ---- */}
       <section className="stack">

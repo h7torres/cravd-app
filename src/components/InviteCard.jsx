@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { useData } from "../context/DataContext";
 import { cancelInvite, joinOpenTable } from "../lib/actions";
-import { arr, downIds, isFree, joinNames, timeLeft, whenLabel } from "../lib/helpers";
+import { arr, downIds, isFree, isFull, joinNames, spotsLabel, timeLeft, whenLabel } from "../lib/helpers";
 import Avatar from "./Avatar";
 import DishThumb from "./DishThumb";
 import { InviteReplyControls } from "./InviteMessageCard";
@@ -28,6 +28,7 @@ export default function InviteCard({ invite, now, mode }) {
   const details = [
     toNames.length ? `To ${joinNames(toNames)}` : "Open to anyone",
     VISIBILITY[invite.visibility],
+    spotsLabel(invite),
     !isMine && isFree(from, now) && from.status.zone ? `near ${from.status.zone}` : "",
   ].filter(Boolean);
 
@@ -81,9 +82,14 @@ export default function InviteCard({ invite, now, mode }) {
               You're in · open plan
             </Link>
           </div>
+        ) : isFull(invite) ? (
+          <p className="muted small">This table is full.</p>
         ) : (
           <div>
-            <button className="btn btn-small btn-primary" onClick={() => joinOpenTable(invite.id, me.id)}>
+            <button
+              className="btn btn-small btn-primary"
+              onClick={() => joinOpenTable(invite.id, me.id).catch((err) => console.error(err))}
+            >
               Join this table
             </button>
           </div>

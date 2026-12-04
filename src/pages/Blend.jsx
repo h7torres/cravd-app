@@ -1,11 +1,21 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { useData } from "../context/DataContext";
-import { allergyConflicts, arr, sharedTags } from "../lib/helpers";
+import { allergyConflicts, arr, reviewItemIds, sharedTags } from "../lib/helpers";
 import Avatar from "../components/Avatar";
 import DishThumb from "../components/DishThumb";
 
 // Combines two people's favorites and food preferences into a shared pick.
-function blend(a, b, items) {
+//
+// Ranking, in order:
+//  1. Fairness: how well the dish fits the LESS-matched person, so the top pick
+//     works for both of you instead of mostly for one.
+//  2. Total fit: favorites (+3 each, +3 more if you both love it) plus keyword matches.
+//  3. Tie-break: dishes with more student reviews and likes come first.
+// Breakfast dishes are left out after 11am unless one of you favorited them,
+// and anything with either person's allergens is never suggested.
+const BREAKFAST_ENDS_AT = 11;
+
+function blend(a, b, items, popularity, hour = new Date().getHours()) {
   const favA = new Set(arr(a.favorites));
   const favB = new Set(arr(b.favorites));
 
@@ -17,7 +27,13 @@ function blend(a, b, items) {
       const tagsB = sharedTags(item, b);
       const works = (aLoves || tagsA.length > 0) && (bLoves || tagsB.length > 0);
 
-      const score = (aLoves ? 3 : 0) + (bLoves ? 3 : 0) + (aLoves && bLoves ? 3 : 0) + tagsA.length + tagsB.length;
+      const fitA = (aLoves ? 3 : 0) + tagsA.length;
+      const fitB = (bLoves ? 3 : 0) + tagsB.length;
+      const fair = Math.min(fitA, fitB);
+      const total = fitA + fitB + (aLoves && bLoves ? 3 : 0);
+      const pop = popularity[item.id] || 0;
+
+      const offHours = item.category === "Breakfast" && hour >= BREAKFAST_ENDS_AT && !aLoves && !bLoves;
 
       let reason;
       if (aLoves && bLoves) reason = "You both have this as a favorite";
@@ -25,20 +41,37 @@ function blend(a, b, items) {
       else if (bLoves) reason = `${b.name}'s favorite, and it's ${tagsA.join(" + ")}, which you like`;
       else reason = `Fits both your tastes: ${[...new Set([...tagsA, ...tagsB])].join(", ")}`;
 
-      return { item, score, reason, works };
+      return { item, fair, total, pop, reason, works: works && !offHours };
     })
     .filter((r) => r.works && !allergyConflicts(r.item, a).length && !allergyConflicts(r.item, b).length)
-    .sort((x, y) => y.score - x.score)
+    .sort(
+      (x, y) =>
+        y.fair - x.fair ||
+        y.total - x.total ||
+        y.pop - x.pop ||
+        (x.item.name || "").localeCompare(y.item.name || "")
+    )
     .slice(0, 6);
 }
 
+// Student reviews count double; likes on those reviews count once
+function popularityByItem(reviews) {
+  const pop = {};
+  reviews.forEach((r) => {
+    reviewItemIds(r).forEach((id) => {
+      pop[id] = (pop[id] || 0) + 2 + arr(r.upvotes).length;
+    });
+  });
+  return pop;
+}
+
 export default function Blend() {
-  const { me, usersById, items } = useData();
+  const { me, usersById, items, reviews } = useData();
   const [params, setParams] = useSearchParams();
 
   const friends = arr(me.friends).map((id) => usersById[id]).filter(Boolean);
   const friend = friends.find((f) => f.id === params.get("with"));
-  const results = friend ? blend(me, friend, items) : [];
+  const results = friend ? blend(me, friend, items, popularityByItem(reviews)) : [];
   const [top, ...rest] = results;
 
   return (

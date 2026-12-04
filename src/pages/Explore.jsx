@@ -19,7 +19,7 @@ const SORT_OPTIONS = [
 export default function Explore() {
   const { me, items, itemsById, reviews, invites, usersById } = useData();
   const now = useNow();
-  const [view, setView] = useState("feed");
+  const [view, setView] = useState("dishes");
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
   const [hall, setHall] = useState("All");

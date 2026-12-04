@@ -5,7 +5,7 @@ import { db } from "../firebase";
 import { useData } from "../context/DataContext";
 import { respondPickTogether, respondToInvite, respondWithOwnDish } from "../lib/actions";
 import { sendThreadMessage } from "../lib/messages";
-import { arr, downIds, isLive, isSeparate, nextQuarterHour, participants, toLocalInput, whenLabel } from "../lib/helpers";
+import { arr, downIds, isFull, isLive, isSeparate, nextQuarterHour, participants, spotsLabel, toLocalInput, whenLabel } from "../lib/helpers";
 import DishThumb from "./DishThumb";
 
 export default function InviteMessageCard({ inviteId, now, onCounter }) {
@@ -34,6 +34,7 @@ export default function InviteMessageCard({ inviteId, now, onCounter }) {
       {!item && <strong>Want to eat?</strong>}
       {!item && <span className="muted small">You'll pick a dish together once someone says yes.</span>}
       <span className="small"><strong>When:</strong> {whenLabel(invite, now)}</span>
+      {invite.spots && <span className="small"><strong>Table:</strong> {spotsLabel(invite)}</span>}
       {invite.note && <p className="small">“{invite.note}”</p>}
       {responses.length > 0 && <p className="muted small">{responses.join(" · ")}</p>}
       {isRecipient && !isSender && (
@@ -96,7 +97,7 @@ export function InviteReplyControls({ invite, now, onCounter }) {
       setUndoUntil(value === "cant" ? Date.now() + 8000 : 0);
     } catch (err) {
       console.error(err);
-      setError("Couldn't save your response. Try again.");
+      setError(err.code === "table-full" ? "Sorry, the last spot was just taken." : "Couldn't save your response. Try again.");
     } finally {
       setBusy(false);
     }
@@ -112,7 +113,7 @@ export function InviteReplyControls({ invite, now, onCounter }) {
       else await respondPickTogether(invite, me.id);
     } catch (err) {
       console.error(err);
-      setError("Couldn't save your response. Try again.");
+      setError(err.code === "table-full" ? "Sorry, the last spot was just taken." : "Couldn't save your response. Try again.");
     } finally {
       setBusy(false);
     }
@@ -195,6 +196,8 @@ export function InviteReplyControls({ invite, now, onCounter }) {
         </div>
       ) : response ? (
         <p className="muted small">You responded: {response}</p>
+      ) : isFull(invite) ? (
+        <p className="muted small">This table filled up before you answered.</p>
       ) : (
         <>
           <div className="invite-reply-buttons">
