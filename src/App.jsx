@@ -8,6 +8,7 @@ import NewInvite from "./pages/NewInvite";
 import Friends from "./pages/Friends";
 import Profile from "./pages/Profile";
 import Blend from "./pages/Blend";
+import BlendLoading from "./pages/BlendLoading";
 import Meal from "./pages/Meal";
 import NotFound from "./pages/NotFound";
 import Results from "./pages/Results";
@@ -19,6 +20,7 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/results" element={<Results />} />
+      <Route path="/blend/loading" element={<BlendLoading />} />
       <Route element={<AppLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/explore" element={<Explore />} />

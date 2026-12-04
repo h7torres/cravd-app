@@ -151,7 +151,7 @@ export default function Profile() {
             <Link className="btn btn-primary" to={`/invite/new?to=${user.id}&src=profile`}>
               Invite {user.name}
             </Link>
-            <Link className="btn" to={`/blend?with=${user.id}`}>
+            <Link className="btn" to={`/blend/loading?with=${user.id}`}>
               Blend tastes
             </Link>
           </div>
