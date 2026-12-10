@@ -1432,7 +1432,7 @@ select:focus {
 }
 .profile-hero .handle {
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
 }
 .profile-stats {
   display: flex;
@@ -1449,14 +1449,14 @@ select:focus {
   font-size: 18px;
 }
 .profile-stats .stat-label {
-  font-size: 11px;
+  font-size: var(--text-2xs);
   color: var(--muted);
   text-transform: uppercase;
   letter-spacing: 0.3px;
 }
 .profile-bio {
   margin: 8px 0 0;
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 .chip-pref {
   background: var(--accent-soft);
@@ -1492,7 +1492,7 @@ select:focus {
   border-radius: var(--radius);
   color: var(--muted);
   text-decoration: none;
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 .empty-cta:hover {
   border-color: var(--accent);
@@ -1515,7 +1515,7 @@ select:focus {
   margin-left: 0;
 }
 .mutuals-text {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 .cta-card {
@@ -1534,7 +1534,7 @@ select:focus {
   color: var(--ink);
 }
 .cta-card .cta-copy span {
-  font-size: 13px;
+  font-size: var(--text-sm);
   color: var(--muted);
 }
 .tabs {
@@ -1552,7 +1552,7 @@ select:focus {
   cursor: pointer;
   border-bottom: 2px solid transparent;
   font-family: inherit;
-  font-size: 14px;
+  font-size: var(--text-md);
 }
 .tabs button.is-active {
   color: var(--accent);
@@ -1580,7 +1580,7 @@ select:focus {
 }
 .edit-section h3 {
   margin: 0 0 4px;
-  font-size: 15px;
+  font-size: var(--text-base);
 }
 .edit-footer {
   position: sticky;
@@ -1622,8 +1622,8 @@ select:focus {
   box-shadow: 0 6px 20px rgba(21, 25, 53, 0.08);
   border-color: var(--accent);
 }
-.getstarted-tile strong { font-size: 14px; }
-.getstarted-tile .muted { font-size: 12px; line-height: 1.35; }
+.getstarted-tile strong { font-size: var(--text-md); }
+.getstarted-tile .muted { font-size: var(--text-xs); line-height: 1.35; }
 .getstarted-icon {
   display: inline-flex;
   align-items: center;
@@ -1655,7 +1655,7 @@ select:focus {
   border-radius: var(--radius);
 }
 .empty-state-icon { font-size: 36px; }
-.empty-state strong { font-size: 15px; }
+.empty-state strong { font-size: var(--text-base); }
 .empty-state .btn { margin-top: 6px; }
 
 .search-wrap { position: relative; }
@@ -1665,7 +1665,7 @@ select:focus {
   left: 12px;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 14px;
+  font-size: var(--text-md);
   pointer-events: none;
 }
 
@@ -2038,4 +2038,69 @@ select {
 .tabs button.chip-on {
   color: #ffffff;
   background: var(--primary);
+}
+
+/* ==========================================================================
+   UI pass (Dec 2026): tighter display type, 4-point spacing, visible states
+   Large text is tracked in by 2-3% with 110-120% line height, sizes come only
+   from the type tokens, spacing sits on a 4-point grid, and every control
+   answers hover and press.
+   ========================================================================== */
+
+h1 {
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+h2 {
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.wordmark {
+  line-height: 1;
+}
+
+.post-names,
+.name-button,
+.user-row .name,
+.review-part .name,
+.active-name,
+.dish-card strong {
+  letter-spacing: -0.01em;
+}
+
+/* 4-point grid for the most repeated spacing */
+.stack {
+  gap: 12px;
+}
+
+.card {
+  padding: 16px;
+}
+
+/* Plain buttons and chips signal they're clickable before they're clicked */
+@media (hover: hover) {
+  .btn:not(.btn-primary):not(.btn-on):not(:disabled):hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .chip:not(.chip-on):not(:disabled):hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+}
+
+.chip {
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+}
+
+.chip:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.btn-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
